@@ -25,3 +25,5 @@ main_setup/python/state/
 setup/python/state/
 setup/node/dist/
 chat/dist/
+# Engineering documentation folder
+engineering_docs/
