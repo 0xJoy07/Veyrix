@@ -2,13 +2,13 @@ import express, { type Request, type Response, type NextFunction } from 'express
 import { z } from 'zod';
 import { Prisma } from '@prisma/client';
 import type { Config } from './config.js';
-import { ApiError, AUTH_TTL_MS, equal, normalizePhone } from './security.js';
-import { db, transaction, ownedChat, json, jsonData, type Message } from './store.js';
-import { validSender } from './email.js';
-import { account, authenticate, startAuth, verifyAuth } from './auth.js';
-import { addAddress, assertNotBusy, chat, chatMessageSchema, confirm, lookupOrder, prepareCancel, prepareCheckout, tool } from './commerce.js';
-import { streamChat } from './chat-stream.js';
-import { isAllowedOrigin } from './request-origin.js';
+import { ApiError, AUTH_TTL_MS, equal, normalizePhone } from './shared/security/security.js';
+import { db, transaction, ownedChat, json, jsonData, type Message } from './shared/database/store.js';
+import { validSender } from './features/auth/email.js';
+import { account, authenticate, startAuth, verifyAuth } from './features/auth/auth.js';
+import { addAddress, assertNotBusy, chat, chatMessageSchema, confirm, lookupOrder, prepareCancel, prepareCheckout, tool } from './features/commerce/commerce.js';
+import { streamChat } from './features/chat/chat-stream.js';
+import { isAllowedOrigin } from './shared/security/request-origin.js';
 
 export function createApp(config: Config) {
   const app = express();

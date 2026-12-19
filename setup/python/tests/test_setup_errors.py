@@ -1,6 +1,6 @@
 import pytest
 from sqlalchemy.exc import OperationalError, NoSuchTableError
-from services.errors import describe_error
+from shared.common.errors import describe_error
 
 
 @pytest.mark.parametrize('detail,expected', [

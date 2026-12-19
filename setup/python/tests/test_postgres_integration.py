@@ -9,10 +9,10 @@ import subprocess
 from pathlib import Path
 import pytest
 from config import Config
-from db.connection import connect
-from db.db_setup import initialize
-from db.models import customers, products
-from security.credential_store import CredentialStore
+from shared.database.connection import connect
+from features.provisioning.db_setup import initialize
+from shared.database.models import customers, products
+from features.accounts.credential_store import CredentialStore
 from runtime import Runtime
 
 @pytest.mark.skipif(not os.environ.get('SHOPPING_TEST_POSTGRES_BIN'), reason='Opt-in PostgreSQL binaries not configured')

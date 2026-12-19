@@ -1,8 +1,8 @@
 import json
 import pytest
 from config import Config
-from db.db_setup import initialize
-from services.setup_service import test_database as inspect_database
+from features.provisioning.db_setup import initialize
+from features.provisioning.setup_service import test_database as inspect_database
 
 def test_config_no_secrets(tmp_path):
     path = tmp_path / 'config.json'
@@ -36,7 +36,7 @@ def test_invalid_session_timeout_rejected(timeout):
 
 
 def test_clear_session_does_not_fall_back_to_keyring_or_environment(monkeypatch):
-    from security.credential_store import CredentialStore
+    from features.accounts.credential_store import CredentialStore
     monkeypatch.setenv('GROQ_API_KEY', 'environment-key')
     secrets = CredentialStore('test-memory')
     secrets.set('groq_api_key', 'temporary-key')
@@ -49,7 +49,7 @@ def test_clear_session_does_not_fall_back_to_keyring_or_environment(monkeypatch)
 
 
 def test_credential_store_cannot_persist_secrets():
-    from security.credential_store import CredentialStore
+    from features.accounts.credential_store import CredentialStore
     secrets = CredentialStore()
     with pytest.raises(ValueError, match='persistence is disabled'):
         secrets.set('groq_api_key', 'secret', persist=True)
@@ -66,8 +66,8 @@ def test_connection_report(runtime):
     assert 'products' in report['tables']
 
 def test_mapped_catalog_read_only(runtime):
-    from db.catalog_repository import Catalog
-    from services.order_service import OrderService
+    from features.catalog.catalog_repository import Catalog
+    from features.orders.order_service import OrderService
     runtime.config.mapping = {'id':'id','name':'name','stock':'stock','price_minor':'price_minor'}
     catalog = Catalog(runtime.engine, runtime.config)
     assert catalog.get('p1')['name'] == 'Walking shoes'

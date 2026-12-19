@@ -1,6 +1,6 @@
 import { loadConfig } from './config.js';
 import { createApp } from './app.js';
-import { db } from './store.js';
+import { db } from './shared/database/store.js';
 try {
   const config=loadConfig();
   await db.$connect();

@@ -6,8 +6,8 @@ from langchain_core.messages import AIMessage, HumanMessage
 from sqlalchemy import MetaData, Table, Column, Integer, String, Numeric
 
 from api import prepare_application
-from api import service
-from db.models import products, reviews
+from features.provisioning import service
+from shared.database.models import products, reviews
 
 
 def configure_model(runtime, monkeypatch):

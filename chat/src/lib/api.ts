@@ -1,4 +1,4 @@
-import { ChatStreamError, readChatStream, type ChatStage } from './chat-stream.mjs';
+import { ChatStreamError, readChatStream, type ChatStage } from '../features/conversation/chat-stream.mjs';
 export class ApiError extends Error {
   constructor(message: string, public code: string) { super(message); }
 }

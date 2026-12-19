@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { db, type Tx } from '../src/store.js';
-import { lookupOrder, tool } from '../src/commerce.js';
-import { ApiError } from '../src/security.js';
-import { databaseSchema } from '../src/database-config.js';
+import { db, type Tx } from '../src/shared/database/store.js';
+import { lookupOrder, tool } from '../src/features/commerce/commerce.js';
+import { ApiError } from '../src/shared/security/security.js';
+import { databaseSchema } from '../src/shared/database/database-config.js';
 
 const payload = "x'; DROP TABLE products; --";
 

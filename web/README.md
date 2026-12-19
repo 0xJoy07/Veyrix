@@ -23,7 +23,7 @@ Run commands from the repository root. Vite prints the local documentation URL (
 - `/architecture`: browser proxy, Node/Prisma service, stateless Python worker and Supabase data flow.
 - `/status`: implemented prototype features, verification evidence and remaining limits.
 
-Source of truth: `setup/node/src`, `setup/node/prisma`, `setup/python/api/stateless.py`, `setup/python/agent/stateless.py`, and `chat/src`. Documentation describes the implementation as reviewed on 11 November 2026. Counts presented as verification snapshots are not live telemetry or promises of current inventory.
+Source of truth: `setup/node/src`, `setup/node/prisma`, `setup/python/features/assistant/http_api.py`, `setup/python/features/assistant/stateless.py`, and `chat/src`. Documentation describes the implementation as reviewed on 11 November 2026. Counts presented as verification snapshots are not live telemetry or promises of current inventory.
 
 Prisma reads the configured remote catalog through live SQL views. Customers, saved addresses, chats, carts, OTP challenges and order state persist in Supabase. Public documentation uses fictional demo records only; never publish real database identifiers, catalog counts, products, prices or connection details.
 

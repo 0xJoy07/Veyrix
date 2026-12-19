@@ -284,15 +284,15 @@ OTP validity is **10 minutes**, verified-session validity **30 minutes**, pendin
 
 | Diagram responsibility | Main implementation |
 | --- | --- |
-| Shopping interface and forms | [`chat/src/App.tsx`](chat/src/App.tsx), [`commerce-cards.tsx`](chat/src/components/commerce-cards.tsx) |
-| Same-origin proxy | [`chat/server/api.mjs`](chat/server/api.mjs) |
-| Browser API and progress responses | [`app.ts`](setup/node/src/app.ts), [`chat-stream.ts`](setup/node/src/chat-stream.ts) |
-| Verification and sessions | [`auth.ts`](setup/node/src/auth.ts), [`security.ts`](setup/node/src/security.ts) |
-| Tool execution and checkout | [`commerce.ts`](setup/node/src/commerce.ts) |
-| Transactions and database models | [`store.ts`](setup/node/src/store.ts), [`schema.prisma`](setup/node/prisma/schema.prisma) |
-| Private Python request contract | [`api/stateless.py`](setup/python/api/stateless.py) |
-| Agent, shortcuts and temporary memory | [`agent/stateless.py`](setup/python/agent/stateless.py) |
-| Model and reasoning settings | [`agent/llm_client.py`](setup/python/agent/llm_client.py) |
-| Documentation diagrams in the website | [`Architecture.tsx`](web/src/pages/Architecture.tsx), [`ai-agent-pipeline.tsx`](web/src/components/ui/ai-agent-pipeline.tsx) |
+| Shopping interface and forms | [`chat/src/App.tsx`](chat/src/App.tsx), [`commerce-cards.tsx`](chat/src/features/commerce/commerce-cards.tsx) |
+| Same-origin proxy | [`chat/server/features/proxy/api.mjs`](chat/server/features/proxy/api.mjs) |
+| Browser API and progress responses | [`app.ts`](setup/node/src/app.ts), [`chat-stream.ts`](setup/node/src/features/chat/chat-stream.ts) |
+| Verification and sessions | [`auth.ts`](setup/node/src/features/auth/auth.ts), [`security.ts`](setup/node/src/shared/security/security.ts) |
+| Tool execution and checkout | [`commerce.ts`](setup/node/src/features/commerce/commerce.ts) |
+| Transactions and database models | [`store.ts`](setup/node/src/shared/database/store.ts), [`schema.prisma`](setup/node/prisma/schema.prisma) |
+| Private Python request contract | [`features/assistant/http_api.py`](setup/python/features/assistant/http_api.py) |
+| Agent, shortcuts and temporary memory | [`features/assistant/stateless.py`](setup/python/features/assistant/stateless.py) |
+| Model and reasoning settings | [`features/assistant/llm_client.py`](setup/python/features/assistant/llm_client.py) |
+| Documentation diagrams in the website | [`Architecture.tsx`](web/src/features/docs/Architecture.tsx), [`ai-agent-pipeline.tsx`](web/src/features/home/ai-agent-pipeline.tsx) |
 
 For the complete inventory, dependencies, administrative utilities and verification commands, see [ARCHITECTURE_INDEX.md](ARCHITECTURE_INDEX.md).

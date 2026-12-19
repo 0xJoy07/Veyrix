@@ -45,7 +45,7 @@ Clients requesting `Accept: text/event-stream` on `/api/chat` receive fixed `che
 
 Failures after dispatch use `request_outcome_unknown`, since a cart tool may already have committed. The interface hides Retry and asks the customer to reload and check the cart. Successful transcript writes clear the turn lease in the same transaction, avoiding a redundant cleanup write; failure cleanup remains bounded by lease expiry.
 
-`agent/llm_client.py` chooses classifier budgets: supported GPT-OSS 20B/120B models use 512 completion tokens with low reasoning effort; the known non-reasoning `llama-3.1-8b-instant` and `llama-3.3-70b-versatile` models use eight tokens. Other model IDs receive 512 tokens without a forced reasoning parameter. The GPT-OSS main agent defaults to low effort; `GROQ_REASONING_EFFORT=low|medium|high` can override it for supported GPT-OSS models only. The scope classifier remains low effort. The completion budget includes reasoning, not just the visible label.
+`features/assistant/llm_client.py` chooses classifier budgets: supported GPT-OSS 20B/120B models use 512 completion tokens with low reasoning effort; the known non-reasoning `llama-3.1-8b-instant` and `llama-3.3-70b-versatile` models use eight tokens. Other model IDs receive 512 tokens without a forced reasoning parameter. The GPT-OSS main agent defaults to low effort; `GROQ_REASONING_EFFORT=low|medium|high` can override it for supported GPT-OSS models only. The scope classifier remains low effort. The completion budget includes reasoning, not just the visible label.
 
 ## Root files
 
@@ -65,14 +65,14 @@ Failures after dispatch use `request_outcome_unknown`, since a cart tool may alr
 | `src/index.ts` | Loads configuration, connects Prisma, reports live-catalog availability and starts Express. Handles listener errors and graceful HTTP/database shutdown. |
 | `src/app.ts` | Builds middleware and all HTTP routes. Enforces JSON limits, same-origin browser writes, authentication, private tool bearer authentication, safe errors, no-cache headers and sanitized request logging. |
 | `src/config.ts` | Validates remote PostgreSQL configuration, required secrets, delivery fee, public origin and secure-cookie setting; resolves host, ports, Python URL and email settings. |
-| `src/database-config.ts` | Shared schema-name allowlist: a simple SQL identifier of 1–63 characters, defaulting to `shopping_agent`. Used by runtime connection and configuration validation. |
-| `src/chat-stream.ts` | SSE response helper with fixed progress stages, 15-second heartbeat, committed final result, sanitized errors and disconnect cleanup. Never streams raw provider/tool data. |
-| `src/store.ts` | Prisma PostgreSQL adapter/pool, schema selection and verified TLS. Provides serializable transaction retries, JSON helpers and owned-chat checks. |
-| `src/request-origin.ts` | Validates browser origins; configured loopback host aliases share only the same protocol and port. Foreign hosts, malformed origins and other ports remain blocked. |
-| `src/security.ts` | Cryptographic tokens, SHA/HMAC, timing-safe comparison, OTP generation and expiry constants; structured errors; email, Indian phone/address validation; cancellation eligibility. |
-| `src/auth.ts` | OTP start/verify, persisted identity/IP rate limits, customer resolution, hashed-token auth sessions, new/restored chats, cookie authentication and public account state. |
-| `src/commerce.ts` | Address management, cart tools, live catalog access, checkout/cancellation review, owned order lookup, idempotent transactional confirmation and stock updates. Acquires a three-minute chat-turn lease, forwards verified history to Python, saves successful turns and releases leases on completion/failure. |
-| `src/email.ts` | HTML/plain-text OTP templates and Resend delivery with per-challenge idempotency; sender validation and sanitized provider failures. |
+| `src/shared/database/database-config.ts` | Shared schema-name allowlist: a simple SQL identifier of 1–63 characters, defaulting to `shopping_agent`. Used by runtime connection and configuration validation. |
+| `src/features/chat/chat-stream.ts` | SSE response helper with fixed progress stages, 15-second heartbeat, committed final result, sanitized errors and disconnect cleanup. Never streams raw provider/tool data. |
+| `src/shared/database/store.ts` | Prisma PostgreSQL adapter/pool, schema selection and verified TLS. Provides serializable transaction retries, JSON helpers and owned-chat checks. |
+| `src/shared/security/request-origin.ts` | Validates browser origins; configured loopback host aliases share only the same protocol and port. Foreign hosts, malformed origins and other ports remain blocked. |
+| `src/shared/security/security.ts` | Cryptographic tokens, SHA/HMAC, timing-safe comparison, OTP generation and expiry constants; structured errors; email, Indian phone/address validation; cancellation eligibility. |
+| `src/features/auth/auth.ts` | OTP start/verify, persisted identity/IP rate limits, customer resolution, hashed-token auth sessions, new/restored chats, cookie authentication and public account state. |
+| `src/features/commerce/commerce.ts` | Address management, cart tools, live catalog access, checkout/cancellation review, owned order lookup, idempotent transactional confirmation and stock updates. Acquires a three-minute chat-turn lease, forwards verified history to Python, saves successful turns and releases leases on completion/failure. |
+| `src/features/auth/email.ts` | HTML/plain-text OTP templates and Resend delivery with per-challenge idempotency; sender validation and sanitized provider failures. |
 
 ### HTTP routes
 
@@ -125,16 +125,15 @@ Failures after dispatch use `request_outcome_unknown`, since a cart tool may alr
 | File | Responsibility and behavior |
 |---|---|
 | `main.py` | Default/`serve` entry point delegates to the private HTTP worker. Explicit `check`, `init-db`, `import` and `customer` commands retain administrative workflows. `create_application` prepares an administrative runtime only, with no agent session. |
-| `agent/stateless.py` | `StatelessAssistant.respond` performs scope classification, constructs ten remote tools and invokes `create_agent`. Configures six model calls and ten tool calls per run through LangChain middleware, a safe tool-error wrapper, `max_concurrency=1` for ordered tool execution and recursion limit 60. Creates `InMemorySaver`, hydrates recent messages, and deletes the thread in `finally`. Also owns system prompts, result secret stripping, output sanitization and `CommerceTools` HTTP transport. |
-| `agent/errors.py` | Shared `ProviderUnavailable` exception without importing the removed legacy agent. |
-| `agent/llm_client.py` | Shared Groq model-option validation and reasoning-aware classifier budgets used by the active worker, plus model construction for administrative provider checks. |
-| `api/stateless.py` | Constructs `ChatGroq` and the assistant, validates private bearer authentication and request shape, normalizes history and exposes `/health` plus `/api/respond`. Uses sanitized errors and request logs; creates no local database/session store. |
+| `features/assistant/stateless.py` | `StatelessAssistant.respond` performs scope classification, constructs ten remote tools and invokes `create_agent`. Configures six model calls and ten tool calls per run through LangChain middleware, a safe tool-error wrapper, `max_concurrency=1` for ordered tool execution and recursion limit 60. Creates `InMemorySaver`, hydrates recent messages, and deletes the thread in `finally`. Also owns system prompts, result secret stripping, output sanitization and `CommerceTools` HTTP transport. |
+| `features/assistant/errors.py` | Shared `ProviderUnavailable` exception without importing the removed legacy agent. |
+| `features/assistant/llm_client.py` | Shared Groq model-option validation and reasoning-aware classifier budgets used by the active worker, plus model construction for administrative provider checks. |
+| `features/assistant/http_api.py` | Constructs `ChatGroq` and the assistant, validates private bearer authentication and request shape, normalizes history and exposes `/health` plus `/api/respond`. Uses sanitized errors and request logs; creates no local database/session store. |
 | `api/flask.py` | Worker factory and Waitress startup, host/port validation, shutdown and sanitized startup errors. The old injected stateful HTTP adapter is removed. |
 | `environment.py` | Loads `.env` without interpolation, preserving literal credential characters; environment values take precedence. Also supports explicit administrative configuration/credential loading. |
 | `.env.example` | Worker and administrative configuration examples; no real credentials. |
-| `requirements.txt` | Runtime ranges for LangChain, LangGraph, LangChain Groq/core, Flask, Waitress and dotenv; SQLAlchemy/database drivers remain for retained administration utilities. |
-| `requirements-dev.txt` | Runtime requirements plus pytest. |
-| `requirements-lock.txt` | Exact resolved Python environment, including transitive graph/checkpoint dependencies. |
+| `requirements.txt` | Direct runtime dependencies grouped by feature, including PostgreSQL and MySQL drivers. |
+| `requirements-dev.txt` | Includes the runtime file and adds pytest. |
 | `README.md` | Worker setup, LangChain memory ownership, private contract, tools and tests. |
 
 The six-call limit applies to agent model execution; the initial scope-classification model call is separate. The tool limit is total per run, not per individual model response. Checkpoint cleanup runs for both successful and failed graph invocations.
@@ -146,23 +145,23 @@ These files support explicit database administration and isolated compatibility/
 | File | Responsibility |
 |---|---|
 | `api/__init__.py` | Lazy exports for `PreparedApplication` and `prepare_application`. |
-| `api/service.py` | Administrative preparation: validates database/catalog, fetches product/review records in bounded batches, optionally checks Groq, emits progress and returns a JSON-serializable readiness report. `PreparedApplication.close` releases its runtime. |
+| `features/provisioning/service.py` | Administrative preparation: validates database/catalog, fetches product/review records in bounded batches, optionally checks Groq, emits progress and returns a JSON-serializable readiness report. `PreparedApplication.close` releases its runtime. |
 | `config.py` | Non-secret administrative configuration dataclass, validation and optional configuration-file save/load. Not the HTTP worker's conversation storage. |
 | `runtime.py` | Administrative SQL engine, catalog, cart and order services; disposal and credential cleanup. No `SessionStore`. |
-| `security/credential_store.py` | Temporary credential holder; refuses persistent writes and supports clearing. |
-| `db/connection.py` | SQLAlchemy connection construction for supported administrative databases. |
-| `db/models.py` | Canonical SQLAlchemy table metadata also used by the isolated Node integration bootstrap. |
-| `db/catalog_repository.py` | Administrative catalog reflection, field mapping, normalization and query access. |
-| `db/account_repository.py` | Customer-filtered SQL order/item retrieval for administrative compatibility. |
+| `features/accounts/credential_store.py` | Temporary credential holder; refuses persistent writes and supports clearing. |
+| `shared/database/connection.py` | SQLAlchemy connection construction for supported administrative databases. |
+| `shared/database/models.py` | Canonical SQLAlchemy table metadata also used by the isolated Node integration bootstrap. |
+| `features/catalog/catalog_repository.py` | Administrative catalog reflection, field mapping, normalization and query access. |
+| `features/accounts/account_repository.py` | Customer-filtered SQL order/item retrieval for administrative compatibility. |
 | `db/accountWiseDataDB.py` | Compatibility import for `AccountRepository`. |
-| `db/db_setup.py` | Explicit canonical-schema initialization and writability checks. |
+| `features/provisioning/db_setup.py` | Explicit canonical-schema initialization and writability checks. |
 | `db/dbSetup.py` | Compatibility imports for initialization/writability. |
-| `db/importers/files.py` | CSV/JSON import parsing, mapping and record validation. |
-| `services/setup_service.py` | Database inspection, initialization and file import orchestration with engine cleanup. |
-| `services/cart_service.py` | Administrative cart validation and pricing helpers. |
-| `services/order_service.py` | Retained SQL order/stock transaction logic for administrative compatibility/tests; public checkout remains in Node. |
-| `services/errors.py` | Safe setup/startup error descriptions. |
-| `agent/__init__.py`, `db/__init__.py`, `db/importers/__init__.py`, `security/__init__.py`, `services/__init__.py` | Python package markers. |
+| `features/provisioning/files.py` | CSV/JSON import parsing, mapping and record validation. |
+| `features/provisioning/setup_service.py` | Database inspection, initialization and file import orchestration with engine cleanup. |
+| `features/cart/cart_service.py` | Administrative cart validation and pricing helpers. |
+| `features/orders/order_service.py` | Retained SQL order/stock transaction logic for administrative compatibility/tests; public checkout remains in Node. |
+| `shared/common/errors.py` | Safe setup/startup error descriptions. |
+| `features/__init__.py`, `shared/__init__.py`, `db/__init__.py` | Python package markers. |
 
 ### Python tests
 
@@ -211,22 +210,22 @@ Python returns `answer` and optionally `action: "checkout"`. Tool requests go to
 | `src/main.tsx` | React bootstrap and global styles. |
 | `src/App.tsx` | Coordinates account loading, identity/OTP/profile, conversation, address selection, checkout, lookup/cancellation, confirmations and chat/session lifecycle. Holds transient UI state. |
 | `src/lib/api.ts` | Same-origin JSON helper plus `requestChat` SSE handling, JSON compatibility and interruption errors without automatic retry. |
-| `src/lib/chat-stream.mjs` | Incremental SSE decoder for fixed progress, result and error events; validates stream completion. |
-| `src/lib/chat-stream.d.mts` | Type declarations for stream stages, results and errors. |
+| `src/features/conversation/chat-stream.mjs` | Incremental SSE decoder for fixed progress, result and error events; validates stream completion. |
+| `src/features/conversation/chat-stream.d.mts` | Type declarations for stream stages, results and errors. |
 | `src/lib/utils.ts` | Conditional class-name merging. |
-| `src/components/commerce-cards.tsx` | Identity, OTP, profile, delivery and farewell cards; shared customer/address types. |
-| `src/components/commerce-cards.test.tsx` | Component rendering assertions; separate from default server-test glob. |
-| `src/components/confirmation-card.tsx` | Review details and explicit order/cancellation confirmation. |
-| `src/components/ui/ai-chat-card.tsx` | Chat shell, message list and composer. |
-| `src/components/ui/markdown-response.tsx` | Markdown/GFM assistant answer rendering. |
-| `src/components/ui/markdown-response.css` | Markdown typography/layout. |
-| `src/components/ui/response-stream.tsx` | Final response presentation; separate from fixed server progress events and not raw backend model-token streaming. |
-| `src/components/ui/response-stream.css` | Response presentation styles. |
-| `src/components/ui/thinking-orbs.tsx` | Animated pending indicator wrapper. |
-| `src/components/ui/thinking-status.tsx` | Pending-response status presentation. |
-| `src/components/ui/ai-chat-card-utils/use-typewriter.ts` | Typewriter presentation hook. |
+| `src/features/commerce/commerce-cards.tsx` | Identity, OTP, profile, delivery and farewell cards; shared customer/address types. |
+| `src/features/commerce/commerce-cards.test.tsx` | Component rendering assertions; separate from default server-test glob. |
+| `src/features/commerce/confirmation-card.tsx` | Review details and explicit order/cancellation confirmation. |
+| `src/features/conversation/ai-chat-card.tsx` | Chat shell, message list and composer. |
+| `src/features/conversation/markdown-response.tsx` | Markdown/GFM assistant answer rendering. |
+| `src/features/conversation/markdown-response.css` | Markdown typography/layout. |
+| `src/features/conversation/response-stream.tsx` | Final response presentation; separate from fixed server progress events and not raw backend model-token streaming. |
+| `src/features/conversation/response-stream.css` | Response presentation styles. |
+| `src/features/conversation/thinking-orbs.tsx` | Animated pending indicator wrapper. |
+| `src/features/conversation/thinking-status.tsx` | Pending-response status presentation. |
+| `src/features/conversation/use-typewriter.ts` | Typewriter presentation hook. |
 | `src/styles.css` | Chat tokens, forms, layout and responsive styles. |
-| `server/api.mjs` | Allowlisted same-origin API proxy; localhost/origin/method/body validation, cookie forwarding, bounded timeouts and sanitized errors. No session store. |
+| `server/features/proxy/api.mjs` | Allowlisted same-origin API proxy; localhost/origin/method/body validation, cookie forwarding, bounded timeouts and sanitized errors. No session store. |
 | `server/config.mjs` | Optional chat environment loading and commerce upstream URL. |
 | `server/index.mjs` | Built asset server and proxy on loopback; SPA fallback and traversal checks. |
 | `server/api.test.mjs` | Proxy request, forwarding and failure tests. |
@@ -248,38 +247,38 @@ Python returns `answer` and optionally `action: "checkout"`. Tool requests go to
 |---|---|
 | `src/main.tsx` | React mount, fonts and global styles. |
 | `src/App.tsx` | Routes, navigation and shared documentation layout. |
-| `src/pages/Home.tsx` | Product landing page and documentation entry points. |
-| `src/pages/Overview.tsx` | Shopping workflow, capabilities, storage and confirmation concepts. |
-| `src/pages/Architecture.tsx` | Interactive layers, request flow, agent/memory and state lifetime reference. |
-| `src/pages/Quickstart.tsx` | Prerequisites, environment setup, startup commands and troubleshooting. |
-| `src/pages/Status.tsx` | Capability/limitation reference, not live production monitoring. |
-| `src/pages/DemoChat.tsx` | Demo walkthrough, screenshots and separate chat-app entry point. |
-| `src/pages/demo-chat.css` | Walkthrough/gallery styling. |
-| `src/pages/quickstart-resources.css` | Setup resource/checklist styling. |
-| `src/pages/status.css` | Capability presentation styling. |
-| `src/content/hero.ts` | Typed landing-hero narrative. |
-| `src/content/repository.ts` | Shared public repository URL and label. |
-| `src/content/setup-resources.ts` | Required/optional resources and official setup links. |
-| `src/lib/repository.ts` | Source-file link construction. |
+| `src/features/home/Home.tsx` | Product landing page and documentation entry points. |
+| `src/features/docs/Overview.tsx` | Shopping workflow, capabilities, storage and confirmation concepts. |
+| `src/features/docs/Architecture.tsx` | Interactive layers, request flow, agent/memory and state lifetime reference. |
+| `src/features/quickstart/Quickstart.tsx` | Prerequisites, environment setup, startup commands and troubleshooting. |
+| `src/features/status/Status.tsx` | Capability/limitation reference, not live production monitoring. |
+| `src/features/demo/DemoChat.tsx` | Demo walkthrough, screenshots and separate chat-app entry point. |
+| `src/features/demo/demo-chat.css` | Walkthrough/gallery styling. |
+| `src/features/quickstart/quickstart-resources.css` | Setup resource/checklist styling. |
+| `src/features/status/status.css` | Capability presentation styling. |
+| `src/features/home/hero.ts` | Typed landing-hero narrative. |
+| `src/features/repository/content/repository.ts` | Shared public repository URL and label. |
+| `src/features/quickstart/setup-resources.ts` | Required/optional resources and official setup links. |
+| `src/features/repository/lib/repository.ts` | Source-file link construction. |
 | `src/lib/utils.ts` | Class-name helper. |
 
 ### Components
 
 | File | Responsibility |
 |---|---|
-| `src/components/docs/document-parts.tsx` | Section wrappers, on-page navigation, disclosures, callouts and related links. |
-| `src/components/route-page.tsx` | Lazy page loading and route skeletons. |
-| `src/components/code-block.tsx` | Reusable command/code presentation. |
-| `src/components/technology-marquee.tsx` | Technology list presentation. |
-| `src/components/ui/ai-agent-pipeline.tsx` | Desktop/mobile animated architecture illustration; not connected to live execution. |
-| `src/components/ui/dimensional-workflow-hero.tsx` | Scroll-driven narrative, workflow panels and hero animation settings. |
+| `src/features/docs/document-parts.tsx` | Section wrappers, on-page navigation, disclosures, callouts and related links. |
+| `src/features/layout/route-page.tsx` | Lazy page loading and route skeletons. |
+| `src/features/docs/code-block.tsx` | Reusable command/code presentation. |
+| `src/features/home/technology-marquee.tsx` | Technology list presentation. |
+| `src/features/home/ai-agent-pipeline.tsx` | Desktop/mobile animated architecture illustration; not connected to live execution. |
+| `src/features/home/dimensional-workflow-hero.tsx` | Scroll-driven narrative, workflow panels and hero animation settings. |
 | `src/components/ui/dot-field.tsx` | Decorative interactive dot-field rendering. |
-| `src/components/ui/halftone-wordmark-footer.tsx` | Halftone brand/footer, visual presets and navigation. |
-| `src/components/ui/feature-section-with-hover-effects.tsx` | Feature grid and hover effects. |
-| `src/components/ui/feature-section-with-hover-effects.css` | Feature-grid layout and motion styles. |
+| `src/features/layout/halftone-wordmark-footer.tsx` | Halftone brand/footer, visual presets and navigation. |
+| `src/features/home/feature-section-with-hover-effects.tsx` | Feature grid and hover effects. |
+| `src/features/home/feature-section-with-hover-effects.css` | Feature-grid layout and motion styles. |
 | `src/components/ui/anti-metal-button.tsx`, `anti-metal-button.css` | Styled button and its visual rules. |
 | `src/components/ui/button-1.tsx` | Additional reusable button presentation. |
-| `src/components/ui/github-repo-button.tsx`, `github-repo-button.css` | Repository link and styles. |
+| `src/features/repository/ui/github-repo-button.tsx`, `github-repo-button.css` | Repository link and styles. |
 | `src/components/ui/interactive-hover-button.tsx`, `interactive-hover-button.css` | Button/router-link hover variants. |
 | `src/components/ui/marquee.tsx`, `marquee.css` | Reusable scrolling strip with pause/direction/fade controls. |
 | `src/components/ui/terminal.tsx`, `terminal.css` | Animated command examples; displays commands without executing them. |
@@ -289,7 +288,7 @@ Python returns `answer` and optionally `action: "checkout"`. Tool requests go to
 | File | Responsibility |
 |---|---|
 | `src/styles.css` | Global brand and layout styles. |
-| `src/documentation.css` | Shared document typography, cards, sections and tables. |
+| `src/features/docs/documentation.css` | Shared document typography, cards, sections and tables. |
 | `src/responsive.css` | Responsive overrides. |
 | `public/screenshots/demochat/manifest.json` | Gallery metadata. |
 | `public/screenshots/demochat/README.md` | Screenshot maintenance guidance. |

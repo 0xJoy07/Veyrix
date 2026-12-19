@@ -1,17 +1,17 @@
-import { GitHubRepoButton } from '@/components/ui/github-repo-button';
-import { REPOSITORY_URL } from '@/content/repository';
-import HalftoneWordmarkFooter from '@/components/ui/halftone-wordmark-footer';
+import { GitHubRepoButton } from '@/features/repository/ui/github-repo-button';
+import { REPOSITORY_URL } from '@/features/repository/content/repository';
+import HalftoneWordmarkFooter from '@/features/layout/halftone-wordmark-footer';
 import { AntiMetalLink } from '@/components/ui/anti-metal-button';
 import { useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Link, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { Github, Menu, X } from 'lucide-react';
-import RoutePage from '@/components/route-page';
-const loadHome = () => import('@/pages/Home');
-const loadOverview = () => import('@/pages/Overview');
-const loadArchitecture = () => import('@/pages/Architecture');
-const loadQuickstart = () => import('@/pages/Quickstart');
-const loadDemoChat = () => import('@/pages/DemoChat');
-const loadStatus = () => import('@/pages/Status');
+import RoutePage from '@/features/layout/route-page';
+const loadHome = () => import('@/features/home/Home');
+const loadOverview = () => import('@/features/docs/Overview');
+const loadArchitecture = () => import('@/features/docs/Architecture');
+const loadQuickstart = () => import('@/features/quickstart/Quickstart');
+const loadDemoChat = () => import('@/features/demo/DemoChat');
+const loadStatus = () => import('@/features/status/Status');
 const titles: Record<string,string> = {'/':'Commerce, in conversation.','/docs':'Documentation','/docs/quickstart':'Getting started','/architecture':'Architecture','/status':'Project status','/docs/demo-chat':'Demo chat'};
 function Layout() {
   const { pathname } = useLocation();

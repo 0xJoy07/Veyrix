@@ -2,7 +2,7 @@ from conftest import make_session
 import pytest
 from sqlalchemy import select, update
 from concurrent.futures import ThreadPoolExecutor
-from db.models import orders, products
+from shared.database.models import orders, products
 
 def prepare(runtime, session, product='p1', quantity=1):
     runtime.cart.set_item(session, product, quantity)

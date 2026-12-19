@@ -1,7 +1,7 @@
 """SQL compilation checks supplement live SQLite/PostgreSQL tests."""
 from sqlalchemy.schema import CreateTable
 from sqlalchemy.dialects import mysql, postgresql, sqlite
-from db.models import metadata
+from shared.database.models import metadata
 import pytest
 
 @pytest.mark.parametrize('dialect', [sqlite.dialect(), postgresql.dialect(), mysql.dialect()])

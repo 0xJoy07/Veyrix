@@ -4,6 +4,6 @@ __all__ = ['PreparedApplication', 'prepare_application']
 
 def __getattr__(name):
     if name in __all__:
-        from . import service
+        from features.provisioning import service
         return getattr(service, name)
     raise AttributeError(name)

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { isAllowedOrigin } from '../src/request-origin.js';
+import { isAllowedOrigin } from '../src/shared/security/request-origin.js';
 import { createApp } from '../src/app.js';
 import type { Config } from '../src/config.js';
 

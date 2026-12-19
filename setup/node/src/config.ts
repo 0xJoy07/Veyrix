@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { databaseSchema } from './database-config.js';
+import { databaseSchema } from './shared/database/database-config.js';
 export function loadConfig(env = process.env) {
   for (const key of ['DATABASE_URL','DIRECT_URL','OTP_SECRET','INTERNAL_API_KEY','SHOPPING_API_KEY']) {
     if (!env[key]?.trim()) throw new Error(`Set ${key} in setup/node/.env.`);

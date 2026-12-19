@@ -6,10 +6,10 @@ from sqlalchemy import event, select
 from sqlalchemy.exc import NoSuchTableError
 
 from config import Config
-from db.account_repository import AccountRepository
-from db.catalog_repository import Catalog
-from db.importers.files import import_records
-from db.models import orders, products
+from features.accounts.account_repository import AccountRepository
+from features.catalog.catalog_repository import Catalog
+from features.provisioning.files import import_records
+from shared.database.models import orders, products
 
 
 PAYLOAD = "x'; DROP TABLE products; --"

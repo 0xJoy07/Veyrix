@@ -16,8 +16,8 @@ PYTHON = NODE.parent / 'python'
 sys.path.insert(0, str(PYTHON))
 from dotenv import dotenv_values
 from environment import load_environment
-from db.connection import connect
-from db.models import metadata
+from shared.database.connection import connect
+from shared.database.models import metadata
 
 
 def main():

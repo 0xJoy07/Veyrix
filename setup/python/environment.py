@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 
 from config import Config
-from security.credential_store import CredentialStore
+from features.accounts.credential_store import CredentialStore
 
 DEFAULT_ENV_PATH = Path(__file__).resolve().parent / '.env'
 

@@ -1,5 +1,5 @@
 import pytest
-from services.errors import describe_startup_error
+from shared.common.errors import describe_startup_error
 
 @pytest.mark.parametrize('error, expected', [
     (ModuleNotFoundError('secret'), 'dependency is missing'),

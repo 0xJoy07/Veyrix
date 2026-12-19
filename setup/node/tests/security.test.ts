@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addressSchema, canCancel, digest, generateOtp, normalizePhone, OTP_TTL_MS, validOtp } from '../src/security.js';
-import { otpEmail, sendOtpEmail } from '../src/email.js';
+import { addressSchema, canCancel, digest, generateOtp, normalizePhone, OTP_TTL_MS, validOtp } from '../src/shared/security/security.js';
+import { otpEmail, sendOtpEmail } from '../src/features/auth/email.js';
 
 test('OTP expires at exactly ten minutes and cannot be reused or exceed attempt limit',()=>{
   const start=new Date('2026-01-01T00:00:00Z'), id='challenge',secret='private';

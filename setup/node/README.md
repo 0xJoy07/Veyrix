@@ -152,7 +152,7 @@ refuses every other schema. Create the canonical schema plus additive upgrade
 there before the test, then remove that disposable schema afterward. The script
 does not create/drop schemas or run against the live `shopping_agent` schema.
 
-`src/email.ts` contains the Veyrix HTML and plain-text OTP templates. The preview
+`src/features/auth/email.ts` contains the Veyrix HTML and plain-text OTP templates. The preview
 in `email-preview.html` uses the clearly fictional code `123456`. Do not log or
 save real OTP emails locally. Resend requests use an idempotency key per challenge.
 

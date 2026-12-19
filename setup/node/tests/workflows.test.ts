@@ -1,10 +1,10 @@
 import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { db, type Tx } from '../src/store.js';
-import { startAuth, verifyAuth } from '../src/auth.js';
-import { chat, confirm, prepareCancel, prepareCheckout, tool } from '../src/commerce.js';
-import { ApiError, digest, OTP_TTL_MS } from '../src/security.js';
+import { db, type Tx } from '../src/shared/database/store.js';
+import { startAuth, verifyAuth } from '../src/features/auth/auth.js';
+import { chat, confirm, prepareCancel, prepareCheckout, tool } from '../src/features/commerce/commerce.js';
+import { ApiError, digest, OTP_TTL_MS } from '../src/shared/security/security.js';
 import type { Config } from '../src/config.js';
 import type { AuthSession } from '@prisma/client';
 

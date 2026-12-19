@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sendOtpEmail, validSender } from '../src/email.js';
-import { ApiError } from '../src/security.js';
+import { sendOtpEmail, validSender } from '../src/features/auth/email.js';
+import { ApiError } from '../src/shared/security/security.js';
 test('sender must include an email; a display name cannot silently pass', async () => {
  assert.equal(validSender('Team Veyrix'),false);
  assert.equal(validSender('Team Veyrix <hello@example.com>'),true);

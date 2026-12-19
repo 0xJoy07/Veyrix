@@ -22,7 +22,7 @@ def startup_progress(event):
 
 
 def create_app(api_key=None, *, env_path=None, progress_callback=startup_progress):
-    from api.stateless import create_stateless_app
+    from features.assistant.http_api import create_stateless_app
     return create_stateless_app(api_key=api_key, env_path=env_path)
 
 
@@ -52,7 +52,7 @@ def serve(env_path=None):
         logger.propagate = False
     print('[startup] Starting HTTP listener. Keep this terminal open; Ctrl+C stops the server.', flush=True)
     try:
-        from api.stateless import MAX_BODY_BYTES as STATELESS_MAX_BODY_BYTES
+        from features.assistant.http_api import MAX_BODY_BYTES as STATELESS_MAX_BODY_BYTES
         run_server(app, host=host, port=port, threads=4, max_request_body_size=STATELESS_MAX_BODY_BYTES)
     finally:
         app.extensions['shopping_shutdown']()
@@ -67,6 +67,6 @@ if __name__ == '__main__':
         print(str(exc), file=sys.stderr)
         raise SystemExit(1)
     except Exception as exc:
-        from services.errors import describe_startup_error
+        from shared.common.errors import describe_startup_error
         print(describe_startup_error(exc), file=sys.stderr)
         raise SystemExit(1)

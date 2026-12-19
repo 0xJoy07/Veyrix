@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readChatStream } from '../src/lib/chat-stream.mjs';
+import { readChatStream } from '../src/features/conversation/chat-stream.mjs';
 const encoder = new TextEncoder();
 const stream = chunks => new ReadableStream({ start(controller) { for (const chunk of chunks) controller.enqueue(chunk); controller.close(); } });
 test('parses UTF-8 and frame boundaries split across bytes, fixed status and final actions', async () => {

@@ -3,10 +3,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pytest
 from config import Config
-from security.credential_store import CredentialStore
-from db.connection import connect
-from db.db_setup import initialize
-from db.models import products, customers
+from features.accounts.credential_store import CredentialStore
+from shared.database.connection import connect
+from features.provisioning.db_setup import initialize
+from shared.database.models import products, customers
 from runtime import Runtime
 
 @pytest.fixture

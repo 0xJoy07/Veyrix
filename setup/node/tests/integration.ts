@@ -9,7 +9,7 @@ const schema=new URL(url).searchParams.get('schema');
 if(!schema || !/^veyrix_test_[a-f0-9]{8,32}$/.test(schema)) throw new Error('Integration tests require an isolated veyrix_test_<hex> schema.');
 process.env.CATALOG_SOURCE='public';
 process.env.DATABASE_URL=url;process.env.DIRECT_URL=url;
-const {db}=await import('../src/store.js');
+const {db}=await import('../src/shared/database/store.js');
 const {createApp}=await import('../src/app.js');
 const {loadConfig}=await import('../src/config.js');
 const config=loadConfig({...process.env,RESEND_API_KEY:'test-only-no-email-sent',RESEND_FROM:'Veyrix <verification@example.invalid>',OTP_SECRET:'o'.repeat(40),INTERNAL_API_KEY:'i'.repeat(40),SHOPPING_API_KEY:'s'.repeat(40),PUBLIC_ORIGIN:'http://127.0.0.1:5174',COOKIE_SECURE:'false'});

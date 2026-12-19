@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Check, History, LogOut, MapPin, MessageCircleDashed, ShoppingBag } from 'lucide-react';
 import { MotionConfig } from 'motion/react';
-import { AIChatCard, type ChatMessage } from '@/components/ui/ai-chat-card';
-import { DeliveryCard, FarewellCard, IdentityCard, OtpCard, ProfileCard, type Address, type AddressInput, type AuthInput, type Challenge, type Customer } from '@/components/commerce-cards';
+import { AIChatCard, type ChatMessage } from '@/features/conversation/ai-chat-card';
+import { DeliveryCard, FarewellCard, IdentityCard, OtpCard, ProfileCard, type Address, type AddressInput, type AuthInput, type Challenge, type Customer } from '@/features/commerce/commerce-cards';
 import { ApiError, request, requestChat } from '@/lib/api';
 
 type Pending = { token?: string; kind?: string; [key: string]: unknown };

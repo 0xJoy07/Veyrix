@@ -1,6 +1,6 @@
 import json
 import pytest
-from db.importers.files import import_records
+from features.provisioning.files import import_records
 
 def test_import_and_duplicate_rejection(runtime, tmp_path):
     path = tmp_path / 'products.json'

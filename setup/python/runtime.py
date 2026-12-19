@@ -1,7 +1,7 @@
-from db.connection import connect
-from db.catalog_repository import Catalog
-from services.cart_service import CartService
-from services.order_service import OrderService
+from shared.database.connection import connect
+from features.catalog.catalog_repository import Catalog
+from features.cart.cart_service import CartService
+from features.orders.order_service import OrderService
 
 class Runtime:
     def __init__(self, config, secrets):

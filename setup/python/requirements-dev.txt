@@ -1,2 +1,5 @@
+# Install all runtime features first
 -r requirements.txt
-pytest>=8,<10
+
+# Unit and integration tests
+pytest==9.2.0

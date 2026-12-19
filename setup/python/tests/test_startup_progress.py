@@ -16,11 +16,11 @@ def test_progress_reaches_preparation(runtime, monkeypatch):
 
 
 def test_http_factory_selects_stateless_worker(runtime, monkeypatch):
-    import api.stateless
+    import features.assistant.http_api
     callback = Mock()
     application = SimpleNamespace(runtime=runtime, report={'status': 'ready'}, close=Mock())
     factory = Mock(return_value=application)
-    monkeypatch.setattr(api.stateless, 'create_stateless_app', factory)
+    monkeypatch.setattr(features.assistant.http_api, 'create_stateless_app', factory)
     monkeypatch.setattr('environment.load_env_file', Mock())
     app = create_app(api_key='x' * 32, env_path='test.env', progress_callback=callback)
     factory.assert_called_once_with(api_key='x' * 32, env_path='test.env')

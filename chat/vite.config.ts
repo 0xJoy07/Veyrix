@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
-import { createApiMiddleware } from './server/api.mjs';
+import { createApiMiddleware } from './server/features/proxy/api.mjs';
 import { loadConfig, configFiles } from './server/config.mjs';
 
 export default defineConfig(() => {

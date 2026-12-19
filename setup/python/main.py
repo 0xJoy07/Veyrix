@@ -21,7 +21,7 @@ def create_application(env_path=None, *, config=None, secrets=None, verify_groq=
 def register_customer(runtime, customer_id, name):
     from sqlalchemy import select
     from sqlalchemy.exc import IntegrityError
-    from db.models import customers
+    from shared.database.models import customers
     if not isinstance(customer_id, str) or not isinstance(name, str):
         raise ValueError('Customer ID and name must be text.')
     customer_id, name = customer_id.strip(), name.strip()
@@ -61,10 +61,10 @@ def main(argv=None):
     application = None
     try:
         if args.command == 'init-db':
-            from services.setup_service import initialize_database
+            from features.provisioning.setup_service import initialize_database
             result = initialize_database(config, secrets)
         elif args.command == 'import':
-            from services.setup_service import import_file
+            from features.provisioning.setup_service import import_file
             try:
                 mapping = json.loads(args.mapping)
             except (ValueError, TypeError):
@@ -97,6 +97,6 @@ if __name__ == '__main__':
         print(str(exc))
         raise SystemExit(1)
     except Exception as exc:
-        from services.errors import describe_startup_error
+        from shared.common.errors import describe_startup_error
         print(describe_startup_error(exc))
         raise SystemExit(1)

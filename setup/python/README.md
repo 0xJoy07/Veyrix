@@ -7,9 +7,14 @@ The running Python server does not create a local database, transcript, customer
 cache or persistent Python session store. LangChain checkpoint memory exists only while processing
 a request. No OTP or API key belongs in model messages.
 
+## Installation
+
+Run `python -m pip install -r requirements.txt` for the worker and database administration.
+For development, run `python -m pip install -r requirements-dev.txt` once. It includes the runtime packages and pytest.
+
 ## Agent and conversation memory
 
-`agent/stateless.py` creates the agent with `langchain.agents.create_agent`.
+`features/assistant/stateless.py` creates the agent with `langchain.agents.create_agent`.
 LangChain runs the model/tool loop; `ChatGroq` supplies the model and `@tool`
 functions call the existing authenticated Node commerce service. Middleware
 limits each agent run to six model calls and ten tool calls. Tools run serially

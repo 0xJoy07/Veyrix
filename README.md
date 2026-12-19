@@ -152,7 +152,7 @@ python -m venv setup/python/.venv
 .\setup\python\.venv\Scripts\python.exe -m pip install -r setup/python/requirements-dev.txt
 ```
 
-For the recorded Python dependency versions, use [`requirements-lock.txt`](setup/python/requirements-lock.txt) instead.
+For runtime only, install [`requirements.txt`](setup/python/requirements.txt). The development file includes it automatically.
 
 ### 2. Configure services
 
@@ -250,3 +250,15 @@ Veyrix/
 [Repository](https://github.com/0xJoy07/Veyrix) · [Architecture](ARCHITECTURE_INDEX.md) · [Setup guide](setup/node/README.md)
 
 </div>
+
+## Finding code by feature
+
+| Location | Responsibilities |
+| --- | --- |
+| `web/src/features/` | Home, documentation, quickstart, demo, status, layout and repository links |
+| `chat/src/features/` | Conversation UI and streaming, commerce cards and confirmations |
+| `chat/server/features/proxy/` | Same-origin API forwarding |
+| `setup/node/src/features/` | Authentication and email, chat streaming, commerce workflows |
+| `setup/python/features/` | Assistant and worker API, accounts, catalog, cart, orders and provisioning |
+
+Keep feature-specific components, styles and helpers together. Entry points compose features. Shared backend infrastructure lives under each backend's `shared/` directory.

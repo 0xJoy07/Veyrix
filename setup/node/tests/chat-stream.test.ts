@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import type { Response } from 'express';
-import { streamChat } from '../src/chat-stream.js';
+import { streamChat } from '../src/features/chat/chat-stream.js';
 
 class Sink extends EventEmitter {
   chunks:string[]=[];

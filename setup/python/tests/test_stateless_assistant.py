@@ -4,8 +4,8 @@ from unittest.mock import Mock
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 
-from agent.stateless import REDIRECT, StatelessAssistant, build_remote_tools, safe_answer, model_tool_data
-from api.stateless import create_stateless_app
+from features.assistant.stateless import REDIRECT, StatelessAssistant, build_remote_tools, safe_answer, model_tool_data
+from features.assistant.http_api import create_stateless_app
 
 KEY = 'private-test-server-key-that-is-long-enough'
 AUTH = {'Authorization': 'Bearer ' + KEY}
@@ -125,11 +125,11 @@ def test_http_auth_validation_and_sanitized_failure():
 
 def test_default_factory_selects_stateless_worker_without_local_database(monkeypatch):
     from api.flask import create_app
-    import api.stateless
+    import features.assistant.http_api
     import main
     marker = object()
     factory = Mock(return_value=marker)
-    monkeypatch.setattr(api.stateless, 'create_stateless_app', factory)
+    monkeypatch.setattr(features.assistant.http_api, 'create_stateless_app', factory)
     legacy = Mock(side_effect=AssertionError('Must not initialize local database/runtime'))
     monkeypatch.setattr(main, 'create_application', legacy, raising=False)
     assert create_app(api_key=KEY, env_path='test.env') is marker
@@ -192,7 +192,7 @@ def test_model_and_tool_limits_bound_execution():
 
 
 def test_checkpoint_cleanup_on_success_and_failure_and_history_is_not_duplicated(monkeypatch):
-    import agent.stateless as module
+    import features.assistant.stateless as module
     from langgraph.checkpoint.memory import InMemorySaver
     savers = []
 
@@ -292,7 +292,7 @@ def test_non_exact_or_mutating_intents_still_require_scope_gate(message):
 
 def test_prompt_and_tool_budgets_preserve_facts_and_valid_json():
     import json
-    from agent.stateless import bounded_history, compact_observation, HISTORY_CHAR_BUDGET, TOOL_CHAR_BUDGET
+    from features.assistant.stateless import bounded_history, compact_observation, HISTORY_CHAR_BUDGET, TOOL_CHAR_BUDGET
     history = [{'role': 'assistant', 'content': str(i) + 'x' * 10000} for i in range(30)]
     context = bounded_history(history)
     assert len(context) <= 20
@@ -322,7 +322,7 @@ def test_stage_metrics_do_not_log_identity_prompts_or_tool_payloads(capsys):
 
 def test_synthetic_provider_latency_and_call_count_benchmark(monkeypatch):
     """Synthetic clock: each provider call costs300ms and a live commerce read10ms."""
-    import agent.stateless as module
+    import features.assistant.stateless as module
     elapsed = [0.0]
     monkeypatch.setattr(module, 'perf_counter', lambda: elapsed[0])
 
@@ -358,7 +358,7 @@ def test_synthetic_provider_latency_and_call_count_benchmark(monkeypatch):
 ])
 def test_scope_budget_binds_real_groq_model_without_network(model_id, expected):
     from langchain_groq import ChatGroq
-    from agent.llm_client import scope_options
+    from features.assistant.llm_client import scope_options
     model = ChatGroq(model=model_id, api_key='test-only-no-network', max_tokens=1500)
     assert model.bind(**scope_options(model)).kwargs == expected
     assert model.max_tokens == 1500
@@ -372,7 +372,7 @@ def test_scope_budget_binds_real_groq_model_without_network(model_id, expected):
 ])
 def test_factory_applies_supported_reasoning_options(monkeypatch, model_id, effort, expected):
     import langchain_groq
-    import api.stateless as module
+    import features.assistant.http_api as module
     monkeypatch.setattr('environment.load_env_file', lambda _: None)
     for key, value in {'GROQ_MODEL': model_id, 'GROQ_API_KEY': 'test-only-key',
                        'GROQ_REASONING_EFFORT': effort, 'INTERNAL_API_KEY': KEY}.items():
@@ -389,7 +389,7 @@ def test_factory_applies_supported_reasoning_options(monkeypatch, model_id, effo
     ('unknown-model', 'high'), ('openai/gpt-oss-20b', 'secret-invalid-value'),
 ])
 def test_invalid_reasoning_configuration_fails_safely(model_id, effort):
-    from agent.llm_client import groq_model_options
+    from features.assistant.llm_client import groq_model_options
     with pytest.raises(ValueError) as error:
         groq_model_options(model_id, effort)
     assert 'secret-invalid-value' not in str(error.value)

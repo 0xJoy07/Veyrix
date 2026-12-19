@@ -4,7 +4,7 @@ import { stat } from 'node:fs/promises';
 import { loadEnvFile } from 'node:process';
 import { dirname, extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createApiMiddleware } from './api.mjs';
+import { createApiMiddleware } from './features/proxy/api.mjs';
 import { loadConfig } from './config.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');

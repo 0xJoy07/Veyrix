@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
-import { createApiMiddleware } from './api.mjs';
+import { createApiMiddleware } from './features/proxy/api.mjs';
 
 test('same-origin localhost login preserves Origin and still rejects another browser origin', async t => {
   let forwarded, calls=0;
